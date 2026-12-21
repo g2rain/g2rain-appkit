@@ -7,6 +7,8 @@
 ## [Unreleased]
 
 - HTTP：`dispose()` 主动取消全部在途 SSE，覆盖响应头等待和静默流；调用方 signal 继续以取消错误结束，释放事件监听和 reader。公开方法签名不变。
+- UI（`@g2rain/ui`）：新增 `ListPage` 通用列表页与 `AdaptiveQueryForm` 自适应查询表单，含列/查询字段/操作按钮 schema、多列排序桥接、必填拦截、分页与已选条件。操作列并入 `columns` schema（列上声明 `actions` 字段，无独立 actions/actionWidth prop）。权限经 `G2rainPlatformUi` 的 permission Provider 注入，复用二态 `isEnabled` 契约（false 置灰，不扩展 Provider）；文案经 `G2rainUi` Translator 注入并提供中文 fallback；样式使用 `--g2-*` 主题变量支持亮暗主题。`fetchPage` 泛型化，旧 `{ results, total }` 接口需在页面侧适配为 `records`。
+- UI（`@g2rain/ui`）：`ListPage` 查询字段默认值补全——`defaultValue` 按原类型回填（标量不做 String 化，select 的 number 选项值可匹配），daterange 支持 `[start, end]` 数组默认值并按数组直传后端；初始挂载与「清空筛选」时均回填并同步已选条件 chips。
 
 ## [1.0.1] - Unreleased
 

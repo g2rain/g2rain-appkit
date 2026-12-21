@@ -14,6 +14,10 @@ createApp(App)
     translate: (_key, fallback) => fallback,
   })
   .use(G2rainPlatformUi, {
+    permission: {
+      // 二态演示：demo:bill:invoice 置灰（未注入权限也可用，其余码都放行）
+      isEnabled: (code) => code !== 'demo:bill:invoice',
+    },
     dataProviders: {
       organ: {
         loadOptions: async ({ key, value }) => [

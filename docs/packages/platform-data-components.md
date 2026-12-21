@@ -59,6 +59,20 @@ DictText 保留 value、usageCode、apiMethod、valueKey=code、labelKey=name、
 
 StatusSwitch 默认 ACTIVE/INACTIVE、inlinePrompt=true，保留 apiMethod({nextValue,prevValue})、success/error 载荷。新增 submit(next,previous)，优先于 apiMethod；传 permission（页面元素权限码）时按注入的 permission.isEnabled 计算 disabled，未注入则不可操作并触发 onMissingProvider('permission')；均不提供时仅本地切换。显式 options 优先于 fetchOptions 和字典 Provider，usageCode/dictCode 指定字典；字典加载错误触发 load-error。提交时禁用重复操作，失败保持原值；父组件在等待期间更改 modelValue 时跳过 update:modelValue/change，但仍发 success；卸载后不再发事件。
 
+### ListPage 通用列表页
+
+完整 API（Props/事件/插槽/暴露方法、权限两条路径、迁移调整）见 [list-page.md](./list-page.md)。
+
+「查询（AdaptiveQueryForm）+ 表格（SortableTable）+ 分页 + 操作列」的整体封装。页面只写列 schema、查询字段 schema、操作按钮回调与 fetchPage 函数；业务弹窗留在页面。来源为 `aaas-billcenter-app` 的本地 ListPage 组件，按 Appkit 约定去耦后迁入。
+
+- `fetchPage(params)` 返回 `{ records, total, pageNum?, pageSize?, totalPages? }`；旧 `{ results, total }` 接口在页面侧适配为 `records`，组件契约不动。泛型 `Row` 收紧行类型，插槽与 `selection-change` 均携带行类型。
+- 查询字段支持 input/select/selectTree/daterange/date/month；`valueType: 'number'` 提交前自动 string→number；`required` 字段为空时拦截查询：显式点「查询」给出提示，初始挂载/翻页/排序等隐式加载静默跳过，均不调 fetchPage，空表提示「请输入{label}后点击查询」。
+- 操作列与数据列共用一份 `columns` schema：列上声明 `actions` 字段即为操作列（label/width/fixed 取自该列），无独立 actions prop。操作列与工具栏 schema 支持 `permission` 二态（`isEnabled` false 置灰）与行级 `visible`；超出 `actionMaxVisible` 折叠进「更多」下拉。`#actions`/`#header` 插槽完全覆盖对应区域，此时权限与折叠由页面自理。
+- 权限经 permission Provider 注入，复用既有 `isEnabled` 二态契约，不扩展 Provider；未注入时按钮置灰并触发 onMissingProvider('permission')，不静默放行。
+- 快速翻页/切查询时按请求序号守卫，只应用最后一次请求结果；加载失败发出 `load-error`，可通过 `onError` 接管展示（默认 ElMessage）。
+- 排序即查询：列头排序与多列排序配置变化写入 sorts 并立即重查；`baseQuery.sorts` 仅在用户未手动排序时生效。
+- 布局：根容器 `height: 100%`，表格 max-height 从根容器与各区块实际渲染尺寸推算（间距读取 computed style），数据少时按内容收缩、多时表格内部滚动；宿主容器须有确定高度或为 flex 布局。
+
 ## 有意调整与迁移
 
 - StatusSwitch 从旧版“先更新、失败回滚”改成“成功后更新”。成功时若 modelValue 仍为提交前值，顺序为 update:modelValue、change、success；外部已改值则仅 success；失败仅 error。
@@ -66,6 +80,7 @@ StatusSwitch 默认 ACTIVE/INACTIVE、inlinePrompt=true，保留 apiMethod({next
 - OrganSelect 不读 Token Store；旧默认组织策略需要按上述 getPolicy 注入。
 - 缺失加载器不发网络请求，调用可选 onMissingProvider；不会猜测业务 Endpoint。
 - 保留原 apiMethod 作为单组件覆盖入口；公共包不会自动替换业务 App 的本地副本，迁移仍由各 App 显式完成并验证。
+- ListPage 迁移调整：`usePermission`（platform 直连）改为 permission Provider 注入；硬编码中文改 Translator；`#f5f7fa`/`#fff` 等颜色改 `--g2-*` 主题变量；`@platform/types` 的 `PageData` 改为包内 `ListPageData` 泛型；新增请求序号守卫、权限解析缓存、查询字段 schema 动态追加与 `#pagination` 插槽。操作列模板按 TableColumn `sortable=false` 行为合并为单分支，非排序列行为不变。
 
 ## 扩展与来源
 

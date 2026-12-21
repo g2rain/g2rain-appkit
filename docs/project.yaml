@@ -47,6 +47,7 @@ documentation:
   packageBoundaries: docs/packages/README.md
   componentBaseline: docs/packages/component-migration-baseline.md
   platformDataComponents: docs/packages/platform-data-components.md
+  listPageComponent: docs/packages/list-page.md
   runtimeContracts: docs/packages/http-runtime-contract.md
   development: docs/development/repository-conventions.md
   buildAndTest: docs/development/build-and-test-contract.md

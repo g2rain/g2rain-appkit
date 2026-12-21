@@ -29,7 +29,9 @@ app.use(G2rainPlatformUi, {
     organ: { loadOptions: params => organApi.select(params) },
     dict: { loadOptions: params => dictApi.select(params) },
   },
-  permission: { isEnabled: code => permissionService.isEnabled(code) },
+  permission: {
+    isEnabled: code => permissionService.isEnabled(code),
+  },
 })
 ```
 
@@ -39,7 +41,7 @@ app.use(G2rainPlatformUi, {
 
 | 入口 | 导出 |
 | --- | --- |
-| `@g2rain/ui` | `QueryForm`、`RemoteSelect`、`ApiSelect`、`SortableTable`、`TableColumn`、`SortDialog`、`TableSortColumn`、`SortManagerButton`、`useTableSort`、`TABLE_SORT_CONTEXT`、`G2rainUi`、`useG2rainUi`、`G2RAIN_UI_CONTEXT` 及相关类型 |
+| `@g2rain/ui` | `QueryForm`、`RemoteSelect`、`ApiSelect`、`SortableTable`、`TableColumn`、`SortDialog`、`TableSortColumn`、`SortManagerButton`、`useTableSort`、`TABLE_SORT_CONTEXT`、`ListPage`、`AdaptiveQueryForm`、`G2rainUi`、`useG2rainUi`、`G2RAIN_UI_CONTEXT` 及相关类型 |
 | `@g2rain/ui/platform` | `OrganSelect`、`DictSelect`、`DictText`、`StatusSwitch`、`G2rainPlatformUi`、`useG2rainPlatformUi`、`G2RAIN_PLATFORM_UI` 及 Provider 类型 |
 | `@g2rain/ui/style.css` | 组件样式 |
 
@@ -83,6 +85,21 @@ app.use(G2rainPlatformUi, {
 - 设置 `permission` 时读取 UI Provider 的 `permission.isEnabled`；未注入则禁用。未设置 permission 时不做此判断。
 
 Platform 的权限插件与 UI Provider 分别安装。应用可将 `isPageElementEnabled(provider, code)` 接到 UI 的 `isEnabled`，共用同一权限源。`v-permission` 控制其他页面元素；状态开关使用自己的 permission 属性。
+
+## ListPage 通用列表页
+
+「查询 + 表格 + 分页 + 操作列」的整体封装，页面只写业务差异部分。从 `@g2rain/ui` 导入 `ListPage`、`AdaptiveQueryForm` 与相关类型。
+
+- `fetchPage(params)` 返回 `{ records, total }` 形状的分页数据；页面只传函数不传 Api 类。
+- `columns` 列 schema（`key/label/width/fixed/sortable/formatter/slot`）；单元格插槽默认名 `col-<key>`。
+- `queryFields` 查询字段 schema（input/select/selectTree/daterange/date/month）；`valueType: 'number'` 提交前自动转数值；`required` 字段为空时拦截查询——显式点「查询」给出提示，初始挂载/翻页等隐式加载静默跳过。
+- 操作列与数据列共用一份 `columns` schema：给列声明 `actions` 字段即为操作列（label / width / fixed 取自该列）。操作列与 `tools` 工具栏按钮支持 `permission`（二态：`isEnabled` false 置灰）、行级 `visible`；超出 `actionMaxVisible`（默认 3）折叠进「更多」。
+- 插槽：`#col-<key>`（单元格）、`#actions`（操作列整体覆盖，权限由页面自行用 v-permission 处理；未声明 actions 列时组件自动补一个右侧操作列）、`#header`（工具栏整体覆盖）、`#expand`（行展开）、`#pagination`（分页区覆盖）。
+- `#actions`/`#header` 插槽路径不走 schema 折叠与权限解析，按钮上的 `v-permission` 指令运行时与权限扫描均正常生效。
+- 事件：`selection-change`、`load-error`（加载失败时发出；可通过 `onError` 接管展示，默认 ElMessage 提示）。
+- Expose：`loadData()`（按当前页码重载）、`refresh()`（回第一页重载）、`clearSelection()`、`pagination`、`tableData`。
+- 快速翻页只应用最后一次请求的结果（请求序号守卫），慢的旧响应不会覆盖新数据。
+- 布局要求：宿主容器须有确定高度（或 flex 布局撑满）；表格 max-height 从根容器推算，数据少时按内容收缩，多时表格内部滚动。
 
 ## 查询与排序
 
