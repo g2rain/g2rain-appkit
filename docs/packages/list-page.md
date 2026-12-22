@@ -75,10 +75,10 @@ const fetchPage = (params: Record<string, unknown>) =>
 </template>
 ```
 
-若页面想完全自定义操作列（按钮直接写在模板里、权限用 `v-permission` 指令），给 columns 加一个不带 `actions` 的列声明并使用 `#actions` 插槽即可：
+若页面想完全自定义操作列（按钮直接写在模板里、权限用 `v-permission` 指令），给 columns 加一个 `actions: []` 的列声明并使用 `#actions` 插槽即可——空数组表示按钮 schema 为空、全部来自插槽，列的 label / width / fixed 照常生效：
 
 ```vue
-<!-- columns 中：{ key: 'actions', label: '操作', width: 180 } -->
+<!-- columns 中：{ key: 'actions', label: '操作', width: 180, actions: [] } -->
 <template #actions="{ row }">
   <el-button v-permission="'settlement:detail'" link type="primary" @click="openDetail(row)">
     详情
@@ -115,7 +115,7 @@ const fetchPage = (params: Record<string, unknown>) =>
 | `formatter` | `(row) => unknown`，文本格式化；优先级低于插槽 |
 | `slot` | 自定义单元格插槽名；不传默认 `col-${key}` |
 | `showOverflowTooltip` | 超长省略，默认 true |
-| `actions` | **操作列声明**：带此字段的列即操作列，值为 `ListPageAction[]`；label/width/fixed 直接作用于操作列。未声明 actions 列但使用 `#actions` 插槽时，组件在末尾自动补一个固定右侧的操作列（默认 label「操作」、width 120） |
+| `actions` | **操作列声明**：带此字段的列即操作列，值为 `ListPageAction[]`；label/width/fixed 直接作用于操作列。插槽路径传空数组 `actions: []`（按钮全部来自 `#actions` 插槽，字段仅作列配置）。未声明 actions 列但使用 `#actions` 插槽时，组件在末尾自动补一个固定右侧的操作列（默认 label「操作」、width 120，不可配置） |
 
 ### ListPageAction
 

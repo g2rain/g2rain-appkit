@@ -48,7 +48,9 @@ export interface ListPageColumn<Row = ListPageRow> {
   /**
    * 操作列按钮 schema：在 columns 中声明本字段即为操作列，与数据列共用一份 schema。
    * 列的 label / width / fixed 直接作用于操作列（fixed 默认 right）。
-   * 未声明 actions 列但使用了 #actions 插槽时，组件在末尾自动补一个操作列。
+   * 传空数组 `actions: []` 表示按钮全部来自 #actions 插槽，本字段仅作列配置；
+   * 未声明 actions 列但使用了 #actions 插槽时，组件在末尾自动补一个
+   * 不可配置的操作列（label「操作」、width 120、fixed right）。
    */
   actions?: ListPageAction<Row>[]
 }

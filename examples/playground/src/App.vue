@@ -75,19 +75,28 @@
       <div class="section-heading">
         <h2>ListPage</h2>
         <span
-          >查询 + 表格 + 分页 + 权限操作列（操作列与 columns 同一
-          schema；invoice 置灰 / delete 仅待结算可见）</span
+          >查询 + 表格 + 分页 + v-permission
+          插槽路径（权限码留在模板、build-config 可扫描：create/export
+          可用、invoice 置灰、audit 未登记隐藏、删除仅待结算行可见）</span
         >
       </div>
       <ListPage
         :fetch-page="fetchBillPage"
         :columns="billColumns"
         :query-fields="billQueryFields"
-        :tools="billTools"
         :show-index="true"
         :page-size="5"
         :page-sizes="[5, 10, 20]"
       >
+        <template #header>
+          <el-button type="primary" v-permission="'demo:bill:create'">
+            新增账单
+          </el-button>
+          <el-button type="info" v-permission="'demo:bill:export'"
+            >导出</el-button
+          >
+          <el-button v-permission="'demo:bill:audit'">审计日志</el-button>
+        </template>
         <template #col-status="{ row }">
           <el-tag
             :type="row.status === 'OPEN' ? 'warning' : 'success'"
@@ -95,6 +104,30 @@
           >
             {{ row.statusText }}
           </el-tag>
+        </template>
+        <template #actions="{ row }">
+          <el-button link type="primary" @click="noop">查看</el-button>
+          <el-button
+            link
+            type="primary"
+            v-permission="'demo:bill:invoice'"
+            @click="noop"
+            >开票</el-button
+          >
+          <el-button
+            link
+            type="primary"
+            v-permission="'demo:bill:offset'"
+            @click="noop"
+            >冲抵</el-button
+          >
+          <el-button
+            v-if="row.status === 'OPEN'"
+            link
+            type="danger"
+            @click="noop"
+            >删除</el-button
+          >
         </template>
       </ListPage>
     </section>
@@ -118,7 +151,6 @@ import type {
   QueryFormData,
   QueryFormExpose,
   RemoteSelectOption,
-  ListPageAction,
   ListPageColumn,
   ListPageQueryField,
 } from "@g2rain/ui";
@@ -173,18 +205,9 @@ function applyTheme(value: string | number | boolean): void {
 
 // ==================== ListPage 示例 ====================
 
-const billActions: ListPageAction[] = [
-  { label: "查看", onClick: () => {} },
-  { label: "开票", onClick: () => {}, permission: "demo:bill:invoice" },
-  { label: "冲抵", onClick: () => {}, permission: "demo:bill:offset" },
-  {
-    label: "删除",
-    onClick: () => {},
-    type: "danger",
-    permission: "demo:bill:delete",
-    visible: (row) => String(row.status) === "OPEN",
-  },
-];
+function noop(): void {
+  // 示例按钮的占位回调
+}
 
 const billColumns: ListPageColumn[] = [
   { key: "billNo", label: "账单编号", width: 160 },
@@ -192,8 +215,12 @@ const billColumns: ListPageColumn[] = [
   { key: "amount", label: "金额（万元）", width: 140, sortable: true },
   { key: "status", label: "状态", width: 120, slot: "col-status" },
   { key: "createTime", label: "创建时间", width: 180, sortable: true },
-  // 操作列与数据列同一份 schema：声明 actions 字段即为操作列
-  { key: "actions", label: "操作", width: 280, actions: billActions },
+  // 操作列走 #actions 插槽：v-permission 写在模板里，build-config 可直接扫描登记。
+  // 列上 actions: [] 仅作列配置（label/width/fixed 生效），按钮全部来自插槽；
+  // 完全不声明 actions 列时，组件自动在末尾补右侧操作列（width 120，不可配）。
+  // （schema 路径：列声明 actions 字段，适合需要「更多」折叠集中管理的页面，
+  //   但 permission 字段不会被 build-config 扫描，需自行保证登记）
+  { key: "actions", label: "操作", width: 280, actions: [] },
 ];
 
 const billQueryFields: ListPageQueryField[] = [
@@ -204,16 +231,6 @@ const billQueryFields: ListPageQueryField[] = [
     defaultValue: "B-2026-0",
   },
   { key: "minAmount", label: "最小金额", valueType: "number" },
-];
-
-const billTools: ListPageAction[] = [
-  { label: "新增账单", onClick: () => {}, permission: "demo:bill:create" },
-  {
-    label: "导出",
-    onClick: () => {},
-    permission: "demo:bill:export",
-    type: "info",
-  },
 ];
 
 const billRows = Array.from({ length: 23 }, (_, index) => ({

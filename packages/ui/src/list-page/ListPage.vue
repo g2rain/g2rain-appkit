@@ -85,7 +85,7 @@
             align="center"
             :index="indexMethod"
           />
-          <template v-for="column in columns" :key="column.key">
+          <template v-for="column in dataColumns" :key="column.key">
             <TableColumn
               :prop="column.key"
               :label="column.label"
@@ -372,6 +372,12 @@ onBeforeUnmount(() => {
 // 未声明 actions 列但使用了 #actions 插槽时，在末尾自动补一个固定右侧的操作列
 const actionsColumn = computed(() =>
   props.columns.find((column) => column.actions !== undefined),
+);
+
+// 数据列循环只渲染非操作列：actions 列仅提供 label/width/fixed 等配置，
+// 由末尾的专属操作列统一渲染按钮——否则同一列会被渲染两次（数据列 + 操作列）
+const dataColumns = computed(() =>
+  props.columns.filter((column) => column.actions === undefined),
 );
 
 const hasActionColumn = computed(

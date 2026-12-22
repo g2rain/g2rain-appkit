@@ -45,14 +45,21 @@ const globalStubs = {
   directives: { loading: {} },
 }
 
+/** VTU 插槽内容：模板字符串 / 带 template 的对象 / 作用域插槽函数 */
+type TestSlotContent =
+  | string
+  | { template: string }
+  | ((props: { row: ListPageRow }) => unknown)
+
 interface MountOptions {
   props?: Record<string, unknown>
+  slots?: Record<string, TestSlotContent>
   permission?: {
     isEnabled: (code: string) => boolean
   }
 }
 
-function mountListPage({ props = {}, permission }: MountOptions = {}) {
+function mountListPage({ props = {}, slots = {}, permission }: MountOptions = {}) {
   const fetchPage = vi.fn(async () => page([{ id: 1 }]))
   const onMissingProvider = vi.fn()
   const platformOptions: G2rainPlatformUiOptions = {
@@ -65,6 +72,7 @@ function mountListPage({ props = {}, permission }: MountOptions = {}) {
       columns: [{ key: 'id', label: 'ID' }],
       ...props,
     },
+    slots,
     global: {
       ...globalStubs,
       provide: { [G2RAIN_PLATFORM_UI]: platformOptions },
@@ -182,6 +190,57 @@ describe('ListPage', () => {
     const denied = buttons.find((b) => b.text() === 'denied')
     expect(enabled?.attributes('disabled')).toBeUndefined()
     expect(denied?.attributes('disabled')).toBeDefined()
+  })
+
+  it('renders the actions column once, not duplicated as a data column', async () => {
+    const { wrapper } = mountListPage({
+      props: {
+        columns: [
+          { key: 'id', label: 'ID' },
+          {
+            key: 'actions',
+            label: '操作',
+            width: 180,
+            actions: [{ label: 'detail', onClick: () => {} }],
+          },
+        ],
+      },
+    })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('detail'))
+    // 带 actions 字段的列只提供 label/width 等配置给专属操作列，
+    // 不允许再进入数据列循环渲染出第二个操作栏
+    const dataActionColumns = wrapper
+      .findAllComponents({ name: 'TableColumn' })
+      .filter((c) => c.vm.$attrs.prop === 'actions')
+    expect(dataActionColumns).toHaveLength(0)
+  })
+
+  it('applies actions-column config (width/fixed) when buttons come from the #actions slot', async () => {
+    const { wrapper } = mountListPage({
+      props: {
+        columns: [
+          { key: 'id', label: 'ID' },
+          // actions: [] 仅作列配置（label/width/fixed 生效），按钮全部来自插槽
+          { key: 'actions', label: '操作', width: 280, actions: [] },
+        ],
+      },
+      slots: {
+        actions: `<template #actions="{ row }">
+          <button class="slot-btn">slot-detail</button>
+        </template>`,
+      },
+    })
+    await vi.waitFor(() => expect(wrapper.text()).toContain('slot-detail'))
+    // actions: [] 的列同样不能进入数据列循环渲染成空白列
+    const dataActionColumns = wrapper
+      .findAllComponents({ name: 'TableColumn' })
+      .filter((c) => c.vm.$attrs.prop === 'actions')
+    expect(dataActionColumns).toHaveLength(0)
+    // 操作列存在且配置生效：width/fixed 取自列声明（stub 上 attrs 透传到根元素）
+    const actionColumns = wrapper.findAll('[label="操作"]')
+    expect(actionColumns).toHaveLength(1)
+    expect(actionColumns[0].attributes('width')).toBe('280')
+    expect(actionColumns[0].attributes('fixed')).toBe('right')
   })
 
   it('disables actions and reports when permission provider is missing', async () => {
