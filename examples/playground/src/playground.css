@@ -69,3 +69,15 @@ body {
   margin: 16px 0 0;
 }
 
+/* ListPage 依赖父容器高度推算表格 max-height，demo 卡给固定高度 */
+.list-demo {
+  height: 680px;
+  display: flex;
+  flex-direction: column;
+}
+
+.list-demo .g2-list-page {
+  flex: 1;
+  min-height: 0;
+}
+
