@@ -32,6 +32,7 @@ app.use(G2rainPlatformUi, {
   permission: {
     isEnabled: code => permissionService.isEnabled(code),
   },
+  permission: { isEnabled: code => permissionService.isEnabled(code) },
 })
 ```
 
