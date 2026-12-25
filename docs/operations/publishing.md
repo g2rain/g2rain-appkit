@@ -8,7 +8,7 @@
 - Minor：向后兼容的新能力。
 - Major：不兼容变更。
 
-在 `1.0.0` 前，业务应用建议使用 `~0.x.y`；稳定后可使用 `^1.x.y`。版本变更必须同步根目录 [`CHANGELOG.md`](../../CHANGELOG.md)。当前四个包均为 `1.0.1`（本地维护版本，尚未发布）。
+在 `1.0.0` 前，业务应用建议使用 `~0.x.y`；稳定后可使用 `^1.x.y`。版本变更必须同步根目录 [`CHANGELOG.md`](../../CHANGELOG.md)。当前四个包源码版本均为 `1.1.0`；npm 已发布 `1.0.0`、`1.0.1`。
 
 ## 2. 发布前检查
 
@@ -40,7 +40,7 @@
 
 仓库的 `.github/workflows/publish-npm.yml` 在推送受保护的 `vX.Y.Z` Tag 后执行。它先校验 Tag 去掉 `v` 后的版本号与四个 workspace 包完全一致，完成 npm 发布后才自动创建 GitHub Release。工作流挂在 GitHub Environment `npm`（应配置人工审批）。
 
-下一次发布统一使用 `v1.0.1`，不使用裸 `1.0.1`。由于四包由一次发布候选共同发布，Tag 版本必须同时匹配 `@g2rain/theme`、`@g2rain/ui`、`@g2rain/http` 与 `@g2rain/platform`。
+下一次发布统一使用 `v1.1.0`，不使用裸 `1.1.0`。由于四包由一次发布候选共同发布，Tag 版本必须同时匹配 `@g2rain/theme`、`@g2rain/ui`、`@g2rain/http` 与 `@g2rain/platform`。
 
 **当前发布认证（npm Trusted Publishing）**
 

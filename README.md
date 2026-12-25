@@ -1,6 +1,6 @@
 # G2rain Appkit
 
-G2rain 前端公共契约与基础能力库，使用 npm workspaces 管理四个 ESM 包：主题、Vue UI、HTTP Client 与应用运行 SDK。根包为私有工作区，不作为 npm 包发布。四个子包当前源码版本均为 `1.0.1`；源码版本号不代表 Registry 发布状态。
+G2rain 前端公共契约与基础能力库，使用 npm workspaces 管理四个 ESM 包：主题、Vue UI、HTTP Client 与应用运行 SDK。根包为私有工作区，不作为 npm 包发布。四个子包当前源码版本均为 `1.1.0`；源码版本号不代表 Registry 发布状态。
 
 ## 包与职责
 
@@ -69,7 +69,7 @@ theme.setTheme('dark')
 
 | 入口 | 主要导出 |
 | --- | --- |
-| `@g2rain/ui` | `G2rainUi`、`useG2rainUi`、`QueryForm`、`RemoteSelect`、`ApiSelect`、`SortableTable`、`TableColumn`、`SortDialog`、`TableSortColumn`、`SortManagerButton`、`useTableSort` |
+| `@g2rain/ui` | `G2rainUi`、`useG2rainUi`、`QueryForm`、`RemoteSelect`、`ApiSelect`、`SortableTable`、`TableColumn`、`SortDialog`、`TableSortColumn`、`SortManagerButton`、`useTableSort`、`ListPage`、`AdaptiveQueryForm` |
 | `@g2rain/ui/platform` | `G2rainPlatformUi`、`useG2rainPlatformUi`、`OrganSelect`、`DictSelect`、`DictText`、`StatusSwitch`，以及 Provider 类型 |
 | `@g2rain/ui/style.css` | 公共组件样式 |
 

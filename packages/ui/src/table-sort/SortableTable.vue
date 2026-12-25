@@ -111,6 +111,12 @@ defineExpose({
   openSortConfig,
   getSortParams: getSortObject,
   getSortString,
+  /** 重置表头与多列排序配置（供 ListPage 重置查询时同步） */
+  resetSort: () => {
+    // el-table 自行维护表头排序状态，只清 sortConfig 会残留高亮与下次点击方向
+    ;(tableRef.value as { clearSort?: () => void } | undefined)?.clearSort?.()
+    sortConfig.value = props.initialSort.map((item) => ({ ...item }))
+  },
   tableRef,
 })
 </script>

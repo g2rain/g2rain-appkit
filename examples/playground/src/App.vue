@@ -63,6 +63,38 @@
       </SortableTable>
       <p class="result">排序参数：{{ JSON.stringify(sorts) }}</p>
     </section>
+
+    <section class="demo-card list-demo">
+      <div class="section-heading">
+        <h2>ListPage</h2>
+        <span>查询 + 表格 + 分页 + v-permission 插槽路径（权限码留在模板、build-config 可扫描：create/export 可用、invoice 置灰、audit 未登记隐藏、删除仅待结算行可见）</span>
+      </div>
+      <ListPage
+        :fetch-page="fetchBillPage"
+        :columns="billColumns"
+        :query-fields="billQueryFields"
+        :show-index="true"
+        :page-size="5"
+        :page-sizes="[5, 10, 20]"
+      >
+        <template #header>
+          <el-button type="primary" v-permission="'demo:bill:create'">新增账单</el-button>
+          <el-button type="info" v-permission="'demo:bill:export'">导出</el-button>
+          <el-button v-permission="'demo:bill:audit'">审计日志</el-button>
+        </template>
+        <template #col-status="{ row }">
+          <el-tag :type="row.status === 'OPEN' ? 'warning' : 'success'" size="small">
+            {{ row.statusText }}
+          </el-tag>
+        </template>
+        <template #actions="{ row }">
+          <el-button link type="primary" @click="noop">查看</el-button>
+          <el-button link type="primary" v-permission="'demo:bill:invoice'" @click="noop">开票</el-button>
+          <el-button link type="primary" v-permission="'demo:bill:offset'" @click="noop">冲抵</el-button>
+          <el-button v-if="row.status === 'OPEN'" link type="danger" @click="noop">删除</el-button>
+        </template>
+      </ListPage>
+    </section>
   </main>
 </template>
 
@@ -75,6 +107,7 @@ import {
   SortableTable,
   SortManagerButton,
   TableColumn,
+  ListPage,
 } from '@g2rain/ui'
 import {
   OrganSelect,
@@ -86,6 +119,8 @@ import type {
   QueryFormData,
   QueryFormExpose,
   RemoteSelectOption,
+  ListPageColumn,
+  ListPageQueryField,
 } from '@g2rain/ui'
 
 const dark = ref(false)
@@ -128,6 +163,57 @@ const fetchUsers: FetchDataFunction = async ({ key, value, signal }) => {
 
 function applyTheme(value: string | number | boolean): void {
   themeController.setTheme(value ? 'dark' : 'light')
+}
+
+// ==================== ListPage 示例 ====================
+
+function noop(): void {
+  // 示例按钮的占位回调
+}
+
+const billColumns: ListPageColumn[] = [
+  { key: 'billNo', label: '账单编号', width: 160 },
+  { key: 'customerName', label: '客户单位' },
+  { key: 'amount', label: '金额（万元）', width: 140, sortable: true },
+  { key: 'status', label: '状态', width: 120, slot: 'col-status' },
+  { key: 'createTime', label: '创建时间', width: 180, sortable: true },
+  // 操作列走 #actions 插槽：v-permission 写在模板里，build-config 可直接扫描登记。
+  // actions: [] 仅作列配置（label/width/fixed 生效），按钮全部来自插槽；
+  // 完全不声明 actions 列时，组件自动在末尾补右侧操作列（width 120，不可配）。
+  // （schema 路径：列声明 actions 字段，适合需要「更多」折叠集中管理的页面，
+  //   但 permission 字段不会被 build-config 扫描，需自行保证登记）
+  { key: 'actions', label: '操作', width: 280, actions: [] },
+]
+
+const billQueryFields: ListPageQueryField[] = [
+  { key: 'keyword', label: '账单编号', required: true, defaultValue: 'B-2026-0' },
+  { key: 'minAmount', label: '最小金额', valueType: 'number' },
+]
+
+const billRows = Array.from({ length: 23 }, (_, index) => ({
+  billNo: `B-2026-${String(index + 1).padStart(3, '0')}`,
+  customerName: ['华东制造', '华南贸易', '北方能源'][index % 3],
+  amount: Math.round((index + 1) * 137.5 * 10) / 10,
+  status: index % 3 === 0 ? 'OPEN' : 'SETTLED',
+  statusText: index % 3 === 0 ? '待结算' : '已结算',
+  createTime: `2026-11-${String((index % 28) + 1).padStart(2, '0')} 10:00:00`,
+}))
+
+async function fetchBillPage(params: Record<string, unknown>) {
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  const keyword = String(params.keyword ?? '')
+  const pageNum = Number(params.pageNum ?? 1)
+  const pageSize = Number(params.pageSize ?? 10)
+  const filtered = billRows.filter((row) =>
+    row.billNo.toLowerCase().includes(keyword.toLowerCase()),
+  )
+  const start = (pageNum - 1) * pageSize
+  return {
+    records: filtered.slice(start, start + pageSize),
+    total: filtered.length,
+    pageNum,
+    pageSize,
+  }
 }
 
 onBeforeUnmount(() => {
