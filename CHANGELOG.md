@@ -1,20 +1,24 @@
 # Changelog
 
-本仓库各可发布包共享此变更记录。版本号以各包 `package.json` 为准；当前四个包均为 `1.0.1`。
+本仓库各可发布包共享此变更记录。版本号以各包 `package.json` 为准；当前四个包均为 `1.1.0`。
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本策略遵循语义化版本。
 
 ## [Unreleased]
 
-- HTTP：`dispose()` 主动取消全部在途 SSE，覆盖响应头等待和静默流；调用方 signal 继续以取消错误结束，释放事件监听和 reader。公开方法签名不变。
+## [1.1.0] - 2026-12-25
+
+四个包统一升级到 `1.1.0`；仅 `@g2rain/ui` 有代码变更。
+
 - UI（`@g2rain/ui`）：新增 `ListPage` 通用列表页与 `AdaptiveQueryForm` 自适应查询表单，含列/查询字段/操作按钮 schema、多列排序桥接、必填拦截、分页与已选条件。操作列并入 `columns` schema（列上声明 `actions` 字段，无独立 actions/actionWidth prop）。权限经 `G2rainPlatformUi` 的 permission Provider 注入，复用二态 `isEnabled` 契约（false 置灰，不扩展 Provider）；文案经 `G2rainUi` Translator 注入并提供中文 fallback；样式使用 `--g2-*` 主题变量支持亮暗主题。`fetchPage` 泛型化，旧 `{ results, total }` 接口需在页面侧适配为 `records`。
 - UI（`@g2rain/ui`）：`ListPage` 查询字段默认值补全——`defaultValue` 按原类型回填（标量不做 String 化，select 的 number 选项值可匹配），daterange 支持 `[start, end]` 数组默认值并按数组直传后端；初始挂载与「清空筛选」时均回填并同步已选条件 chips。
 - UI（`@g2rain/ui`）：修复 `ListPage` columns 中声明的操作列被数据列循环重复渲染、页面上出现两个操作栏的问题；带 `actions` 字段的列现在只提供 label/width/fixed 配置给专属操作列。
 - UI（`@g2rain/ui`）：`ListPage` 修复查询条件确认语义（翻页/排序只读已确认快照）、无查询区时排序失效、值为 `0` 的条件被丢弃、必填清空后旧响应写回、重置后表头排序未同步、无操作列时多列排序入口缺失；`loadOptions` 字段的已选条件显示名称且加载失败有提示；时间类文案复用 `G2_PH_TIME_START` / `G2_PH_TIME_END` / `G2_LBL_RANGE_TO`。`SortableTable` 新增 `resetSort()` expose。
+- UI（`@g2rain/ui`）：`ListPage` 修复无操作列时工具栏排序按钮点击无效、重置后表头排序状态残留、可排序列在前端重排当前页的问题；`resetSort()` 同步清除 el-table 内部排序状态。
 
-## [1.0.1] - Unreleased
+## [1.0.1] - 2026-10-27
 
-下一轮维护版本；尚未发布到 npm。
+- HTTP：`dispose()` 主动取消全部在途 SSE，覆盖响应头等待和静默流；调用方 signal 继续以取消错误结束，释放事件监听和 reader。公开方法签名不变。
 
 ## [1.0.0] - 2026-10-01
 
