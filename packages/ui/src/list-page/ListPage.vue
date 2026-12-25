@@ -51,10 +51,12 @@
           </template>
         </el-dropdown>
       </slot>
-      <!-- 未声明操作列时，多列排序入口退到工具栏右侧，保证始终可见 -->
+      <!-- 未声明操作列时，多列排序入口退到工具栏右侧，保证始终可见。
+           此处在 SortableTable 之外，拿不到排序上下文，需经 tableRef 打开弹窗 -->
       <SortManagerButton
         v-if="!hasActionColumn"
         class="g2-list-page__sort-manager"
+        @click="tableRef?.openSortConfig()"
       />
     </div>
 
@@ -92,13 +94,14 @@
             align="center"
             :index="indexMethod"
           />
+          <!-- 排序由后端完成：用 custom 只触发 sort-change，避免 el-table 重排当前页 -->
           <template v-for="column in dataColumns" :key="column.key">
             <TableColumn
               :prop="column.key"
               :label="column.label"
               :min-width="column.width ?? 180"
               :fixed="column.fixed"
-              :sortable="column.sortable ?? false"
+              :sortable="column.sortable ? 'custom' : false"
               :show-overflow-tooltip="getTooltipOptions(column)"
             >
               <template #default="{ row }">
