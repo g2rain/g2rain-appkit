@@ -111,6 +111,10 @@ defineExpose({
   openSortConfig,
   getSortParams: getSortObject,
   getSortString,
+  /** 重置表头与多列排序配置（供 ListPage 重置查询时同步） */
+  resetSort: () => {
+    sortConfig.value = props.initialSort.map((item) => ({ ...item }))
+  },
   tableRef,
 })
 </script>

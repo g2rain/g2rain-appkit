@@ -7,3 +7,4 @@ export type { G2rainTranslator, G2rainUiContext, G2rainUiOptions } from './conte
 export * from './query-form'
 export * from './remote-select'
 export * from './table-sort'
+export * from './list-page'
