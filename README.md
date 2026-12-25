@@ -69,7 +69,7 @@ theme.setTheme('dark')
 
 | 入口 | 主要导出 |
 | --- | --- |
-| `@g2rain/ui` | `G2rainUi`、`useG2rainUi`、`QueryForm`、`RemoteSelect`、`ApiSelect`、`SortableTable`、`TableColumn`、`SortDialog`、`TableSortColumn`、`SortManagerButton`、`useTableSort` |
+| `@g2rain/ui` | `G2rainUi`、`useG2rainUi`、`QueryForm`、`RemoteSelect`、`ApiSelect`、`SortableTable`、`TableColumn`、`SortDialog`、`TableSortColumn`、`SortManagerButton`、`useTableSort`、`ListPage`、`AdaptiveQueryForm` |
 | `@g2rain/ui/platform` | `G2rainPlatformUi`、`useG2rainPlatformUi`、`OrganSelect`、`DictSelect`、`DictText`、`StatusSwitch`，以及 Provider 类型 |
 | `@g2rain/ui/style.css` | 公共组件样式 |
 
