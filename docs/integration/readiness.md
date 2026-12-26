@@ -2,20 +2,20 @@
 
 本文区分库侧能力、试点接入与规模化发布三档门槛，避免把“阶段一构建通过”误判为“可正式推广”。
 
-## 1. 当前状态（2026-10-01）
+## 1. 当前状态（2026-10-31）
 
-Theme/UI、HTTP 与 Platform Sub 已在 `g2rain-member-app` 完成真实 App 接入。HTTP 原 `src/components/http` 兼容目录已删除；应用专属单例、Mock、IAM Key、Loading 组合和刷新协调保留在 `src/runtime/http`。Member 通过 `@g2rain/platform/sub` 的标准 Preset 统一独立模式与 qiankun 子应用生命周期，Vue、Pinia、Router、认证、资源加载和业务行为仍由应用组合根负责。
+四个公共包 v1.0.1 已发布，App / Shell Template 和 CLI v1.0.1 已默认接入 Appkit 1.0.1。发布状态见 [v1.0.1 Release](https://github.com/g2rain/g2rain-appkit/releases/tag/v1.0.1)。
 
-2026-10-01 用户确认 `g2rain-admin-shell` 与 `g2rain-member-app` 已使用 `kits/*.tgz` Appkit 制品完成联调；本次复核也确认两端均可生产构建。Shell 已接入 `@g2rain/platform/main` 与 `@g2rain/http`，Member 已接入 `@g2rain/platform/sub` 与 `@g2rain/http`。用户确认联调覆盖独立模式、主子应用协作、qiankun 生命周期及主题协作，B 档和 Main/Sub 联合验证记为已通过。Registry 发布和规模化推广仍受发布权限、候选制品固化与 CI 首次运行等治理条件约束。
+2026-10-01 维护者确认 Admin Shell 与 Member App 使用本地制品完成联调，覆盖独立模式、qiankun 生命周期、多实例隔离和主题协作；两端生产构建通过。该记录保留为历史试点结果，不替代后续版本的消费验证。
 
 | 档位 | 状态 | 说明 |
 | --- | --- | --- |
-| A. 库内阶段一 | 已通过 | 四包实现、Playground、typecheck / test / build / pack:check |
-| B. Member 真实 App 试点 | 已通过 | Member 使用本地制品完成独立与 qiankun 验证；与 Admin Shell 完成联调 |
-| C. 正式 Registry 发布 | 未就绪 | Main/Sub 联合验证已通过；npm 权限、候选制品固化、CI 首次运行和发布审批仍待完成 |
-| D. 平台闭环 | 未完成 | 模板 / CLI 未默认依赖；业务仓仍保留本地副本 |
+| A. 库内阶段一 | 历史记录已通过 | 四包、Playground、类型、测试、构建和制品检查 |
+| B. Main/Sub 试点 | 历史记录已通过 | 2026-10-01 Admin Shell / Member 联调 |
+| C. 正式 Registry 发布 | v1.0.1 已发布 | 发布版本与历史试点分别记录 |
+| D. 平台推广 | 持续完善 | 模板与 CLI 已接入；其他业务 App 迁移和平台闭环单独跟踪 |
 
-权威状态以 [`docs/project.yaml`](../project.yaml) 的 `validation` 为准。
+元数据见 [`docs/project.yaml`](../project.yaml) 的 `release` 与 `validation`，本次未重新执行运行验证。
 
 ## 2. A 档：库内阶段一（已完成）
 
@@ -27,7 +27,7 @@ Theme/UI、HTTP 与 Platform Sub 已在 `g2rain-member-app` 完成真实 App 接
 
 ## 3. B 档：Member 真实 App 试点条件
 
-当前只允许使用本地 `npm pack` 制品开展 Member 整体验证，不发布到 Registry：
+以下为历史试点记录。新一轮接入可使用已发布版本或候选 npm pack 制品，按变更范围验证：
 
 - [x] 迁移指南与平台组件 Provider 文档可用
 - [x] 可用 `npm pack` 生成与发布结构一致的 tarball
@@ -42,7 +42,9 @@ Theme/UI、HTTP 与 Platform Sub 已在 `g2rain-member-app` 完成真实 App 接
 
 Member 可以保留明确属于应用层的 Adapter、Provider、Store、Mock 和组合根代码；不得把这些应用职责误判为公共包源码副本。已迁移能力的同名公共实现应在验证后删除或登记为有意偏差。
 
-## 4. C 档：正式 Registry 发布条件
+## 4. C 档：后续版本发布检查
+
+下列待勾选项用于下一次发布，不表示 v1.0.1 尚未发布。每个候选版本需重新检查并记录证据。
 
 - [x] B 档独立模式、qiankun 生命周期、多实例隔离和主题协作已在 Member + Admin Shell 联调中验证
 - [x] Main Shell 已接入 `@g2rain/platform/main` 与 `@g2rain/http`，并完成 Platform Main/Sub 联合验证
@@ -57,8 +59,8 @@ Member 可以保留明确属于应用层的 Adapter、Provider、Store、Mock �
 
 - [ ] 试点应用删除已迁移能力的本地源码副本，或把保留项登记为应用职责/有意偏差
 - [ ] 其他业务 App 按计划迁移或明确排期
-- [ ] `g2rain-app-template` 默认依赖公共包
-- [ ] `g2rain-app-cli` 生成逻辑与文档同步
+- [x] App / Shell Template v1.0.1 默认依赖 Appkit 1.0.1
+- [x] App CLI v1.0.1 同步对应模板快照
 - [ ] 中央架构登记 `ref` 切换为固定 Tag，状态可从 `registered` 推进
 - [ ] `docs/project.yaml` 的 `validation.status` 更新为反映真实联调结果
 

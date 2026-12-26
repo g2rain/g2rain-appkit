@@ -5,6 +5,11 @@ family: platform-shared-library
 role: G2rain 前端公共契约与基础能力库
 repository: g2rain/g2rain-appkit
 license: Apache-2.0
+release:
+  version: 1.0.1
+  tag: v1.0.1
+  url: https://github.com/g2rain/g2rain-appkit/releases/tag/v1.0.1
+  checkedAt: "2026-10-31"
 implementationType: frontend-shared-packages
 platformRole: supporting-library
 implementationPolicy: organization-singleton
@@ -57,6 +62,7 @@ documentation:
   decisions: docs/decisions/README.md
   operations:
     publishing: docs/operations/publishing.md
+    releaseNotes: docs/operations/releases/v1.1.0.md
     troubleshooting: docs/operations/troubleshooting.md
   security: docs/security/security-boundaries.md
   requirements: docs/requirements/README.md
@@ -74,7 +80,7 @@ validation:
     httpPilot: passed
     platformSubPilot: passed
     mainShellPlatformMainIntegration: passed
-    registryRelease: not-ready
+    registryRelease: published
     platformClosedLoop: incomplete
   note: >
     Theme、UI、HTTP 首版实现与 Playground 已通过类型检查、测试、构建、制品检查和 npm pack dry-run。
@@ -85,5 +91,5 @@ validation:
     2026-10-01 用户确认 g2rain-member-app 与 g2rain-admin-shell 使用 kits 本地制品完成联调，
     覆盖独立模式、qiankun 生命周期、多实例隔离与主题协作；两端生产构建均已通过。Admin Shell
     已接入 @g2rain/platform/main 与 @g2rain/http，Member 已接入 @g2rain/platform/sub 与 @g2rain/http。
-    Registry 发布仍需确认 @g2rain scope 权限、以确定提交重新打包候选制品、跑通 GitHub Actions 与发布审批；
-    模板/CLI 默认接入和其他 App 推广尚未完成，因此平台闭环保持 incomplete，当前不发布任何 npm 包。
+    上述联调结论为 2026-10-01 历史记录。2026-10-31 核对：四包 v1.0.1 已发布，
+    App / Shell Template 与 CLI v1.0.1 已默认接入 Appkit 1.0.1；其他业务 App 的迁移与完整平台闭环仍独立记录。
